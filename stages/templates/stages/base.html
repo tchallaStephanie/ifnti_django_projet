@@ -16,7 +16,6 @@
         {% if user.is_authenticated %}
         <form method="POST" action="{% url 'logout' %}">
           {% csrf_token %}
-<<<<<<< HEAD
           {{user.username}}
           <button>Déconnexion</button>
         </form>
@@ -24,14 +23,6 @@
           <a href="{% url 'login' %}">Connexion</a>
           
         {% endif %}
-=======
-          {{ user.username }} <button>Déconnexion</button>
-        </form>
-        {% else %}
-        <a href="{% url 'login' %}">Connexion</a>
-        {% endif %}
-
->>>>>>> a44a65b15f9f0f33a067c3eeef366fbc963e2a31
       </nav>
     </header>
 
