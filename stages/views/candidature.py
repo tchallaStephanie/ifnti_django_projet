@@ -1,16 +1,17 @@
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
-
+from django.http import HttpRequest, HttpResponse,HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect, render,Http404
+from django.contrib.auth.decorators import login_required,permission_required
 from ..forms import CandidatureForm, StatutCandidatureForm
 from ..models import Candidature, Etudiant, Offre
 
 
+@login_required
+@permission_required("stages.add_candidature",raise_exception=True)
 def candidater(
     request: HttpRequest,
     offre_id: int,
-    etudiant_id: int,
 ) -> HttpResponse:
-    etudiant = get_object_or_404(Etudiant, pk=etudiant_id)
+    etudiant = get_object_or_404(Etudiant, user=request.user)
     offre = get_object_or_404(Offre, pk=offre_id)
 
     if request.method == "POST":
@@ -32,13 +33,19 @@ def candidater(
         {"offre": offre, "etudiant": etudiant, "form": form},
     )
 
-
+@login_required
+@permission_required("stages:update_candidature",raise_exception=True)
 def changer_statut_candidature(
     request: HttpRequest,
     candidature_id: int,
 ) -> HttpResponse:
-    candidature = get_object_or_404(Candidature, pk=candidature_id)
-
+    user=request.user
+    candidature = get_object_or_404(
+            Candidature,
+            pk=candidature_id,
+            offre__entreprise__tuteurs__user=user
+            )
+   
     if request.method != "POST":
         return redirect("stages:detail_offre", candidature.offre_id)
 
