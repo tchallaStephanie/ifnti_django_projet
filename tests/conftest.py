@@ -1,7 +1,9 @@
 import datetime
 
 import pytest
+from django.contrib.auth.models import Group, Permission, User
 
+<<<<<<< HEAD
 from stages.models import Competence, Entreprise, Etudiant, Offre,TuteurEntreprise
 from django.contrib.auth.models import User,Group,Permission
 
@@ -22,21 +24,44 @@ def groupe_tuteurs(db):
         [Permission.objects.get(codename="update_candidature")]
     )
     return groupe
+=======
+from stages.models import Competence, Entreprise, Etudiant, Offre, TuteurEntreprise
+>>>>>>> a44a65b15f9f0f33a067c3eeef366fbc963e2a31
 
 
 @pytest.fixture
-def entreprise(db):
-    return Entreprise.objects.create(
+def groupe_etudiant(db) -> Group:
+    groupe = Group.objects.create(name="etudiants")
+    groupe.permissions.set([Permission.objects.get(codename="add_candidature")])
+    groupe.save()
+    return groupe
+
+
+@pytest.fixture
+def groupe_tuteur(db) -> Group:
+    groupe = Group.objects.create(name="tuteurs")
+    groupe.permissions.set(
+        Permission.objects.filter(codename__in=["change_candidature", "add_offre"])
+    )
+    groupe.save()
+    return groupe
+
+
+@pytest.fixture
+def entreprise(db) -> Entreprise:
+    entreprise = Entreprise.objects.create(
         nom="Sokodé Numérique",
         ville="Sokodé",
         secteur="Services informatiques",
         contact="contact@sokode-numerique.example",
     )
+    entreprise.save()
+    return entreprise
 
 
     
 @pytest.fixture
-def offre(entreprise):
+def offre(entreprise) -> Offre:
     offre = Offre.objects.create(
         entreprise=entreprise,
         titre="Développeur Django junior",
@@ -51,19 +76,18 @@ def offre(entreprise):
 
 
 @pytest.fixture
-def etudiants(db,groupe_etudiant):
-    etudiants=[]
+def etudiants(db, groupe_etudiant):
+    etudiants = []
     for numero, (prenom, nom, sexe) in enumerate(
-            [
-                ("Afi", "Mensah", "F"),
-                ("Kodjo", "Agbeko", "M"),
-                ("Yawa", "Tchalla", "F"),
-            ]
+        [
+            ("Afi", "Mensah", "F"),
+            ("Kodjo", "Agbeko", "M"),
+            ("Yawa", "Tchalla", "F"),
+        ]
     ):
-
         etudiants.append(
             Etudiant.objects.create(
-                user=User.objects.create_user(username=f"IF-{numero:03}",password="etudiant2026"),
+                user=User.objects.create_user(username=f"IF--{numero:03}"),
                 nom=nom,
                 prenom=prenom,
                 sexe=sexe,

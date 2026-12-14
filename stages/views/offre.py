@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -31,18 +32,28 @@ def detail_offre(request, pk):
         ),
         pk=pk,
     )
+    # Confort d'affichage seulement : c'est la vue changer_statut_candidature
+    # qui refuse, et ce sont ses tests qui le garantissent.
+    peut_decider = (
+        request.user.has_perm("stages.change_candidature")
+        and offre.entreprise.tuteurs.filter(user=request.user).exists()
+    )
     return render(
         request,
         "stages/detail_offre.html",
-        {"offre": offre, "candidatures_nb": offre.candidatures.count()},
+        {
+            "offre": offre,
+            "candidatures_nb": offre.candidatures.count(),
+            "peut_decider": peut_decider,
+        },
     )
 
 
-def publier_offre(
-    request: HttpRequest,
-    entreprise_id: int,
-) -> HttpResponse:
-    entreprise = get_object_or_404(Entreprise, pk=entreprise_id)
+@login_required
+@permission_required("stages.add_offre", raise_exception=True)
+def publier_offre(request: HttpRequest) -> HttpResponse:
+    # L'entreprise se déduit du tuteur connecté, jamais de l'URL.
+    entreprise = get_object_or_404(Entreprise, tuteurs__user=request.user)
 
     if request.method == "POST":
         form = OffreForm(request.POST)

@@ -1,3 +1,6 @@
+from django.conf import settings
+from django.db import models
+
 from .personne import Personne
 from django.conf import settings
 from django.db import models
